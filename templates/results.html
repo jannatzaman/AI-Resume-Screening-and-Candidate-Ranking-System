@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Results</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: #0b1220;
+            color: white;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px;
+            background: #111c33;
+        }
+
+        /* SIMPLE LIST (NOT CARDS) */
+        .list {
+            width: 60%;
+            margin: auto;
+            margin-top: 30px;
+        }
+
+        .item {
+            background: #111827;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 5px solid #6366f1;
+        }
+
+        .name {
+            font-weight: bold;
+        }
+
+        .score {
+            color: #a5b4fc;
+        }
+
+        .status {
+            float: right;
+            font-weight: bold;
+        }
+
+        .selected {
+            color: #22c55e;
+        }
+
+        .rejected {
+            color: #ef4444;
+        }
+
+        a {
+            display: block;
+            text-align: center;
+            margin: 20px;
+            color: #9ca3af;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>AI Screening Results</h1>
+</div>
+
+<div class="list">
+
+{% for r in results %}
+
+<div class="item">
+
+    <div class="name">
+        {{ loop.index }}. {{ r.name }}
+
+        <span class="status {% if r.status == 'Selected ✅' %}selected{% else %}rejected{% endif %}">
+            {{ r.status }}
+        </span>
+    </div>
+
+    <div class="score">
+        Final: {{ r.score }}% | ML: {{ r.ml_score }}% | Job: {{ r.job_score }}%
+    </div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+<a href="/">← Back</a>
+
+</body>
+</html>

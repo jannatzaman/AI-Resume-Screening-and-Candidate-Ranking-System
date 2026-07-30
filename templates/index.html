@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Resume Screening System</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: #0b1220;
+            color: white;
+        }
+
+        /* TOP HEADER */
+        .header {
+            text-align: center;
+            padding: 40px;
+            background: #111c33;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 36px;
+        }
+
+        .header p {
+            color: #9ca3af;
+        }
+
+        /* MAIN FORM AREA (SINGLE CLEAN BLOCK) */
+        .container {
+            width: 50%;
+            margin: 40px auto;
+        }
+
+        .box {
+            background: #111827;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #1f2937;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            background: #1f2937;
+            color: white;
+            outline: none;
+        }
+
+        input[type="file"] {
+            margin-top: 10px;
+            color: white;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            margin-top: 15px;
+            background: #6366f1;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #4f46e5;
+        }
+
+        /* SMALL INFO BELOW */
+        .info {
+            text-align: center;
+            color: #9ca3af;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>AI Resume Screening System</h1>
+    <p>Simple & Smart HR Resume Ranking Tool</p>
+</div>
+
+<div class="container">
+
+    <!-- JOB DESCRIPTION BOX -->
+    <div class="box">
+        <label>Job Description</label>
+        <textarea name="job_desc" form="form1" placeholder="Enter job skills, experience, requirements..." required></textarea>
+    </div>
+
+    <!-- UPLOAD BOX -->
+    <div class="box">
+        <form id="form1" action="/upload" method="POST" enctype="multipart/form-data">
+
+            <label>Upload Resumes</label>
+            <input type="file" name="resumes" multiple required>
+
+            <button type="submit">Screen Resumes</button>
+
+        </form>
+    </div>
+
+    <p class="info">Supported: PDF | DOCX | TXT</p>
+
+</div>
+
+</body>
+</html>
