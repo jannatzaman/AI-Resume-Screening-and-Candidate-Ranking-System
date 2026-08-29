@@ -1,14 +1,11 @@
-```python
 from flask import Flask, render_template, request
 import os
 import re
 import joblib
 import PyPDF2
 import docx
-
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
-
 
 # =========================
 # APP SETUP
@@ -42,11 +39,9 @@ vectorizer = joblib.load(vectorizer_path)
 # =========================
 
 def extract_text(file_path):
-
     ext = os.path.splitext(file_path)[1].lower()
 
     try:
-
         if ext == ".txt":
             with open(file_path, "r", encoding="utf-8") as f:
                 return f.read()
@@ -69,7 +64,7 @@ def extract_text(file_path):
             doc = docx.Document(file_path)
 
             return "\n".join(
-                [p.text for p in doc.paragraphs]
+                p.text for p in doc.paragraphs
             )
 
     except Exception as e:
@@ -84,7 +79,6 @@ def extract_text(file_path):
 # =========================
 
 def clean_text(text):
-
     text = text.lower()
 
     text = re.sub(
@@ -107,7 +101,6 @@ def clean_text(text):
 # =========================
 
 def predict_resume(text):
-
     vec = vectorizer.transform([text])
 
     prediction = model.predict(vec)[0]
@@ -125,7 +118,6 @@ def predict_resume(text):
 # =========================
 
 def get_job_match_score(job_desc, resume_text):
-
     job_desc = job_desc.strip()
     resume_text = resume_text.strip()
 
@@ -136,12 +128,12 @@ def get_job_match_score(job_desc, resume_text):
         stop_words="english"
     )
 
-    docs = [
+    documents = [
         job_desc,
         resume_text
     ]
 
-    matrix = tfidf.fit_transform(docs)
+    matrix = tfidf.fit_transform(documents)
 
     similarity = cosine_similarity(
         matrix[0:1],
@@ -155,16 +147,17 @@ def get_job_match_score(job_desc, resume_text):
 
 
 # =========================
-# ROUTES
+# HOME ROUTE
 # =========================
 
 @app.route("/")
 def home():
+    return render_template("index.html")
 
-    return render_template(
-        "index.html"
-    )
 
+# =========================
+# UPLOAD ROUTE
+# =========================
 
 @app.route("/upload", methods=["POST"])
 def upload():
@@ -192,6 +185,9 @@ def upload():
         if not filename:
             continue
 
+        # Keep only the filename
+        filename = os.path.basename(filename)
+
         file_path = os.path.join(
             app.config["UPLOAD_FOLDER"],
             filename
@@ -199,6 +195,7 @@ def upload():
 
         resume.save(file_path)
 
+        # Extract resume text
         resume_text = extract_text(
             file_path
         )
@@ -206,6 +203,7 @@ def upload():
         if not resume_text:
             resume_text = "no data"
 
+        # Clean text
         clean_resume = clean_text(
             resume_text
         )
@@ -214,28 +212,41 @@ def upload():
             job_desc
         )
 
-        # ML prediction
+        # =========================
+        # ML PREDICTION
+        # =========================
+
         prediction, ml_score = predict_resume(
             clean_resume
         )
 
-        # Job match
+        # =========================
+        # JOB MATCH SCORE
+        # =========================
+
         job_score = get_job_match_score(
             clean_job,
             clean_resume
         )
 
-        # Final score
+        # =========================
+        # FINAL SCORE
+        # =========================
+
         final_score = round(
             (ml_score * 0.7) +
             (job_score * 0.3),
             2
         )
 
+        # =========================
+        # STATUS
+        # =========================
+
         status = (
-            "Selected ✅"
+            "Selected"
             if prediction == 1
-            else "Not Selected ❌"
+            else "Not Selected"
         )
 
         results.append({
@@ -246,6 +257,7 @@ def upload():
             "status": status
         })
 
+    # Sort candidates by highest score
     results.sort(
         key=lambda x: x["score"],
         reverse=True
@@ -258,13 +270,11 @@ def upload():
 
 
 # =========================
-# RUN SERVER
+# RUN LOCAL SERVER
 # =========================
 
 if __name__ == "__main__":
-
     app.run(
         debug=True,
         port=5000
     )
-```
